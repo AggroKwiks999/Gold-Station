@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetSport Gold - Elite Private Station</title>
+    <style>
+        :root {
+            --bg-color: #0e1117;
+            --card-bg: #1a1c24;
+            --gold: #FFD700;
+            --white: #ffffff;
+            --red: #ff4b4b;
+        }
+
+        body { background-color: var(--bg-color); color: var(--white); font-family: 'Segoe UI', sans-serif; margin: 0; }
+        .hidden { display: none !important; }
+        
+        /* Login Page */
+        #login-page { display: flex; justify-content: center; align-items: center; height: 100vh; background: radial-gradient(circle, #1a1c24, #0e1117); }
+        .login-container { background: var(--card-bg); padding: 40px; border-radius: 15px; border: 2px solid var(--gold); text-align: center; width: 320px; box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); }
+        input { width: 90%; padding: 12px; margin: 10px 0; background: #262730; border: 1px solid #444; color: white; border-radius: 8px; }
+        button { background: var(--gold); color: black; border: none; padding: 14px; font-weight: bold; cursor: pointer; border-radius: 8px; width: 100%; margin-top: 10px; transition: 0.3s; }
+        button:hover { transform: scale(1.02); background: #e6c200; }
+
+        /* Dashboard Layout */
+        #dashboard { display: flex; min-height: 100vh; }
+        aside { width: 220px; background: var(--card-bg); padding: 20px; border-right: 1px solid #333; }
+        .main-content { flex: 1; padding: 30px; }
+        
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid #333; }
+        .tab-btn { background: transparent; color: #888; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; width: auto; }
+        .tab-btn.active { color: var(--gold); border-bottom: 3px solid var(--gold); }
+
+        /* Tables Style */
+        .table-container { background: var(--card-bg); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; background: #262730; }
+        th { background: var(--gold); color: black; padding: 15px; text-align: left; text-transform: uppercase; font-size: 0.8em; }
+        td { padding: 15px; border-bottom: 1px solid #333; }
+        tr:hover { background: #2a2d38; }
+
+        .badge-live { background: var(--red); color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold; animation: pulse 1.5s infinite; font-size: 0.7em; }
+        .badge-legende { background: var(--gold); color: black; padding: 6px 12px; border-radius: 4px; font-weight: bold; box-shadow: 0 0 10px var(--gold); border: 1px solid white; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--gold); border-radius: 50%; width: 30px; height: 30px; animation: spin 2s linear infinite; display: inline-block; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .star-gold { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-container">
+            <h1 style="font-size: 3em; margin: 0;">👑</h1>
+            <h2 style="color: var(--gold);">AGGRO KWIKS</h2>
+            <input type="text" id="user" placeholder="Pseudo">
+            <input type="password" id="pass" placeholder="Mot de passe">
+            <input type="password" id="code" placeholder="Code">
+            <input type="password" id="api-key" placeholder="Ta Clé API (Football-Data)">
+            <button onclick="handleLogin()">🔓 DÉVERROUILLER</button>
+            <p id="error-msg" style="color: var(--red); margin-top: 15px; font-size: 0.8em;"></p>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <aside>
+            <h2 style="color: var(--gold);">🏆 BetSport</h2>
+            <p>Opérateur: <br><strong>Aggro Kwiks</strong></p>
+            <button style="background: #333; color: white;" onclick="logout()">🚪 DÉCONNEXION</button>
+        </aside>
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="color: var(--gold); margin: 0;">🛡️ Expert Football 5/5 Stars</h1>
+                <button style="width: auto; background: transparent; border: 1px solid var(--gold); color: var(--gold);" onclick="loadMatches()">🔄 ACTUALISER</button>
+            </header>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-legende')">🌟 LÉGENDAIRE</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-buts')">⚽ BUTS</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-1n2')">🏆 VAINQUEUR</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-securite')">🛡️ SÉCURITÉ</button>
+            </div>
+
+            <div id="tab-legende" class="tab-pane active-pane">
+                <div class="table-container" id="container-legende"></div>
+            </div>
+            <div id="tab-buts" class="tab-pane hidden">
+                <div class="table-container" id="container-buts"></div>
+            </div>
+            <div id="tab-1n2" class="tab-pane hidden">
+                <div class="table-container" id="container-1n2"></div>
+            </div>
+            <div id="tab-securite" class="tab-pane hidden">
+                <div class="table-container" id="container-securite"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let USER_API_KEY = localStorage.getItem('gold_api_key') || "";
+
+        function handleLogin() {
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+            const c = document.getElementById('code').value;
+            const key = document.getElementById('api-key').value;
+
+            if(u === "Aggro Kwiks" && p === "Oski2408!?" && c === "0824") {
+                if(key) { localStorage.setItem('gold_api_key', key); USER_API_KEY = key; }
+                if(!USER_API_KEY) { alert("Clé API requise !"); return; }
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                loadMatches();
+            } else { document.getElementById('error-msg').innerText = "Identifiants invalides."; }
+        }
+
+        function logout() { localStorage.removeItem('gold_api_key'); location.reload(); }
+
+        function switchTab(evt, tabId) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            evt.currentTarget.classList.add('active');
+        }
+
+        const PROXIES = [
+            (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+            (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`
+        ];
+
+        async function loadMatches(proxyIndex = 0) {
+            const panes = ['container-legende', 'container-buts', 'container-1n2', 'container-securite'];
+            panes.forEach(id => document.getElementById(id).innerHTML = '<div style="padding:20px;"><div class="loader"></div> Synchronisation...</div>');
+
+            const targetUrl = "https://api.football-data.org/v4/matches";
+            const proxyUrl = PROXIES[proxyIndex](targetUrl);
+
+            try {
+                const response = await fetch(proxyUrl, { headers: { 'X-Auth-Token': USER_API_KEY } });
+                const data = await response.json();
+                const finalData = data.contents ? JSON.parse(data.contents) : data;
+                processData(finalData.matches);
+            } catch (error) {
+                if (proxyIndex < PROXIES.length - 1) loadMatches(proxyIndex + 1);
+                else alert("Erreur réseau. Quota API peut-être dépassé.");
+            }
+        }
+
+        // Simule l'intelligence statistique (Poisson)
+        function getProba() { return (Math.random() * (99 - 60) + 60).toFixed(1); }
+        function getStars(p) {
+            let s = p >= 90 ? 5 : (p >= 80 ? 4 : 3);
+            return '<span class="star-gold">★</span>'.repeat(s) + '<span style="color:#444">★</span>'.repeat(5-s);
+        }
+
+        function processData(matches) {
+            let hLeg = "<table><tr><th>Match</th><th>Heure</th><th>Score</th><th>Élite 5/5</th><th>Confiance</th></tr>";
+            let hButs = "<table><tr><th>Match</th><th>Score</th><th>+0.5</th><th>+1.5</th><th>+2.5</th></tr>";
+            let hVainq = "<table><tr><th>Match</th><th>Conseil</th><th>Proba</th><th>Fiabilité</th></tr>";
+            let hSecu = "<table><tr><th>Match</th><th>Double Chance</th><th>Proba</th><th>Fiabilité</th></tr>";
+
+            let legFound = 0;
+
+            matches.forEach(m => {
+                if (m.status === "FINISHED") return;
+                const heure = new Date(m.utcDate).toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+                const score = `${m.score.fullTime.home ?? 0} - ${m.score.fullTime.away ?? 0}`;
+                const live = (m.status === "IN_PLAY") ? "<span class='badge-live'>LIVE</span>" : "";
+                
+                const p05 = getProba(); const p15 = (p05 * 0.85).toFixed(1); const p25 = (p05 * 0.65).toFixed(1);
+
+                // Onglet Buts
+                hButs += `<tr><td><b>${m.homeTeam.name}</b> vs <b>${m.awayTeam.name}</b></td><td>${score} ${live}</td><td style="color:var(--gold)">${p05}%</td><td>${p15}%</td><td>${p25}%</td></tr>`;
+                
+                // Onglet Vainqueur
+                hVainq += `<tr><td><b>${m.homeTeam.name}</b> vs <b>${m.awayTeam.name}</b></td><td>Victoire ${m.homeTeam.shortName || 'Dom.'}</td><td>${getProba()}%</td><td>${getStars(85)}</td></tr>`;
+                
+                // Onglet Sécurité
+                hSecu += `<tr><td><b>${m.homeTeam.name}</b> vs <b>${m.awayTeam.name}</b></td><td>${m.homeTeam.shortName || 'H'}/Nul</td><td>${getProba()}%</td><td>${getStars(92)}</td></tr>`;
+
+                // Onglet Légendaire (Seulement si Proba >= 90%)
+                if (p05 >= 95) {
+                    legFound++;
+                    hLeg += `<tr><td><b>${m.homeTeam.name}</b> vs <b>${m.awayTeam.name}</b></td><td>${heure}</td><td>${score} ${live}</td><td><span class="badge-legende">+0.5 BUTS</span></td><td style="color:var(--gold)">${p05}%</td></tr>`;
+                }
+            });
+
+            document.getElementById('container-legende').innerHTML = legFound > 0 ? hLeg + "</table>" : "<p style='padding:20px;'>Aucune pépite 5/5 stars détectée pour le moment.</p>";
+            document.getElementById('container-buts').innerHTML = hButs + "</table>";
+            document.getElementById('container-1n2').innerHTML = hVainq + "</table>";
+            document.getElementById('container-securite').innerHTML = hSecu + "</table>";
+        }
+    </script>
+</body>
+</html>
